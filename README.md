@@ -1,33 +1,43 @@
 # E-commerce Intelligence Platform
-**Portfolio-grade, end-to-end data analytics project using the real Olist Brazilian E-commerce public dataset.**
 
-This repository is designed to demonstrate a data analyst workflow:
-- ingest and validate multiple relational CSV tables;
-- clean and transform raw order, customer, product, seller, payment and review data;
-- build an analytics-ready order-line fact table and supporting dimensions;
-- run business-focused SQL analysis;
-- explore KPIs and trends in an interactive Streamlit dashboard;
-- produce reproducible outputs and automated data-quality checks.
+**An end-to-end e-commerce analytics project using Python, SQL, SQLite, and Streamlit.**
 
-> **Data note:** The Olist dataset is not bundled in this ZIP. Download it from Kaggle (link below) and place the CSV files in `data/raw/`. The dataset contains real anonymised marketplace records; it is not fabricated portfolio data.
+A portfolio project built using the real Olist Brazilian E-Commerce Public Dataset. It demonstrates how raw transactional data can be transformed into analytics-ready datasets, business metrics, SQL insights, and an interactive dashboard.
 
-## 1. Business questions
+## Project Overview
 
-1. How are revenue, orders, average order value and freight costs changing over time?
+This project simulates an e-commerce business intelligence workflow, from raw data ingestion to interactive business reporting.
+
+It demonstrates:
+
+- Data ingestion and validation using Python and pandas.
+- Data cleaning and transformation across multiple relational tables.
+- Fact and dimension table creation.
+- Business analysis using SQL and SQLite.
+- Interactive KPI dashboards using Streamlit and Plotly.
+- Automated testing and data-quality validation.
+
+## Business Questions
+
+The analysis investigates the following business questions:
+
+1. How are GMV, delivered orders, average order value, and freight costs changing over time?
 2. Which product categories and sellers contribute most to marketplace GMV?
-3. What proportion of orders are delivered late, and how does lateness relate to review scores?
-4. Which customer states and cities contribute most to demand?
-5. How concentrated is revenue among repeat customers?
-6. Which payment methods and instalment patterns are most common?
-7. Where are the largest operational opportunities?
+3. What percentage of orders are delivered late?
+4. How does delivery performance relate to customer review scores?
+5. Which customer states contribute most to marketplace demand?
+6. How significant are repeat customers?
+7. Which operational areas offer opportunities for improvement?
 
-**Important metric definition:** This project uses *GMV* (gross merchandise value) as the sum of item prices for delivered orders. It is not accounting revenue or profit. Olist's public data does not provide complete cost-of-goods, marketing, refund and operating-cost information, so profit and customer lifetime value are not claimed.
+## Dataset
 
-## 2. Dataset
+**Source:** [Olist Brazilian E-Commerce Public Dataset – Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 
-Download: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
+The dataset contains anonymised marketplace transaction records from Brazil.
 
-Extract the CSV files into `data/raw/`. Expected core files:
+Download and extract the CSV files into `data/raw/`.
+
+Expected files:
 
 - `olist_orders_dataset.csv`
 - `olist_order_items_dataset.csv`
@@ -38,73 +48,202 @@ Extract the CSV files into `data/raw/`. Expected core files:
 - `olist_order_reviews_dataset.csv`
 - `product_category_name_translation.csv`
 
-The project can run without the translation file; untranslated category names will remain available.
+The category translation file is optional.
 
-## 3. Project architecture
+**Note:** The dataset is not included in this repository. Users must download it separately.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Data processing and transformation |
+| Pandas | Data cleaning and manipulation |
+| NumPy | Numerical operations |
+| SQL | Business analysis |
+| SQLite | Analytical database |
+| Streamlit | Interactive dashboard |
+| Plotly | Data visualization |
+| Pytest | Automated testing |
+| Git and GitHub | Version control |
+
+## Project Architecture
 
 ```text
-Raw Kaggle CSVs
-      |
-      v
-Validation + cleaning (Python / pandas)
-      |
-      v
-Analytics-ready tables (CSV in data/processed)
-      |
-      +----> SQL analysis (SQLite locally; SQL scripts portable to MySQL with minor syntax changes)
-      |
-      +----> Streamlit interactive dashboard
-      |
-      +----> Quality checks + exported KPI report
+             Olist Raw CSV Files
+                     |
+                     v
+           Data Validation & Cleaning
+                  (Python)
+                     |
+                     v
+           Data Transformation
+                     |
+                     v
+           Fact & Dimension Tables
+                     |
+                     v
+              SQLite Database
+                     |
+          +----------+----------+
+          |          |          |
+          v          v          v
+       SQL       KPI Reports  Streamlit
+     Analysis                 Dashboard
 ```
 
-## 4. Setup in VS Code
+## Repository Structure
 
-Requires Python 3.10 or newer.
+```text
+ecommerce-intelligence-platform/
+│
+├── data/
+│   ├── raw/
+│   └── processed/
+│
+├── docs/
+│   ├── DATA_DICTIONARY.md
+│   ├── INTERVIEW_GUIDE.md
+│   └── PROJECT_PLAN.md
+│
+├── reports/
+│
+├── scripts/
+│
+├── sql/
+│   ├── 01_schema.sql
+│   └── 02_business_analysis.sql
+│
+├── src/
+│   └── ecommerce_analytics/
+│       ├── cleaning.py
+│       ├── config.py
+│       ├── dashboard.py
+│       ├── data_quality_audit.py
+│       ├── explore_data.py
+│       ├── metrics.py
+│       ├── pipeline.py
+│       ├── quality.py
+│       └── transform.py
+│
+├── tests/
+├── load_to_sqlite.py
+├── pyproject.toml
+├── requirements.txt
+└── README.md
+```
 
-### Windows PowerShell
+## Installation and Setup
+
+### Requirements
+
+- Python 3.10 or newer
+- Git
+- Olist dataset downloaded from Kaggle
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/abhinaya06-tech/ecommerce-intelligence-platform.git
+cd ecommerce-intelligence-platform
+```
+
+### 2. Create a virtual environment
+
+Windows PowerShell:
 
 ```powershell
 py -3 -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
 ```
 
-If PowerShell blocks activation, run:
+If PowerShell blocks activation:
+
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .venv\Scripts\Activate.ps1
 ```
 
-Put the Kaggle CSV files in `data/raw/`, then run:
+### 3. Install dependencies
+
+```powershell
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python -m pip install -e .
+```
+
+### 4. Add the dataset
+
+Download the Kaggle dataset and extract its CSV files into:
+
+```text
+data/raw/
+```
+
+### 5. Run the data pipeline
 
 ```powershell
 python -m ecommerce_analytics.pipeline
 ```
 
-Run the dashboard:
+This processes the raw data, generates analytics-ready tables, and produces data-quality and KPI reports.
+
+### 6. Load data into SQLite
+
 ```powershell
-streamlit run src/ecommerce_analytics/dashboard.py
+python load_to_sqlite.py
 ```
 
-Run tests:
+This creates and populates the local SQLite analytics database.
+
+### 7. Launch the dashboard
+
 ```powershell
-$env:PYTHONPATH="src"
-pytest -q
+python -m streamlit run src/ecommerce_analytics/dashboard.py
 ```
 
-### Optional: use Kaggle API
+Streamlit will provide a local URL to open the interactive dashboard in your browser.
 
-Configure your Kaggle API credentials as described by Kaggle, then:
+### 8. Run automated tests
+
 ```powershell
-pip install kaggle
-kaggle datasets download -d olistbr/brazilian-ecommerce -p data/raw --unzip
+python -m pytest -q
 ```
 
-## 5. Outputs
+## Dashboard Features
 
-After the pipeline succeeds:
+The interactive dashboard provides:
+
+- Business overview and KPI cards.
+- Monthly GMV trends.
+- Top product category performance.
+- Customer demand by state.
+- Customer review score distribution.
+- Delivery performance by state.
+- Relationship between delivery performance and review scores.
+- Customer retention analysis.
+- Freight cost analysis by category.
+- Filterable category performance table with CSV export.
+
+Interactive filters allow users to explore the data by purchase date, customer state, and product category.
+
+## Key Performance Indicators
+
+| KPI | Definition |
+|---|---|
+| Delivered Orders | Distinct orders with delivered status |
+| GMV | Sum of item prices for delivered orders |
+| Average Order Value | GMV divided by delivered orders |
+| Freight Value | Total freight value for delivered orders |
+| Late Delivery Rate | Delivered orders arriving after the estimated date, divided by orders with both dates |
+| Average Review Score | Mean customer review score |
+| Repeat Customer Rate | Customers with multiple delivered orders divided by customers with at least one delivered order |
+
+**Metric limitation:** GMV is not profit or accounting revenue. The dataset does not provide all costs, refunds, marketing expenses, or operating expenses needed to calculate profitability.
+
+## Generated Outputs
+
+The pipeline generates processed datasets and analytical reports, including:
+
 - `data/processed/fact_order_items.csv`
 - `data/processed/dim_customers.csv`
 - `data/processed/dim_products.csv`
@@ -116,39 +255,30 @@ After the pipeline succeeds:
 - `reports/category_performance.csv`
 - `reports/state_performance.csv`
 
-## 6. Analytics definitions
+The SQLite database and generated data files are kept locally and are not committed to GitHub.
 
-| KPI | Definition |
-|---|---|
-| Delivered orders | Distinct orders with status `delivered` |
-| GMV | Sum of item price for delivered orders |
-| Freight value | Sum of freight value for delivered orders |
-| AOV | GMV / delivered orders |
-| Late delivery rate | Delivered orders delivered after estimated delivery date / delivered orders with both dates |
-| Average review score | Mean review score attached to an order |
-| Repeat customer rate | Customers with more than one delivered order / customers with at least one delivered order |
-| On-time delivery rate | Delivered orders delivered on or before estimated date / delivered orders with both dates |
+## Testing and Data Quality
 
-## 7. Suggested portfolio presentation
+The project includes automated tests covering data cleaning and metric calculations.
 
-Do not merely upload screenshots. Explain:
-- the business problem and stakeholder;
-- the grain of the fact table (one row per order item);
-- how you handled missing timestamps and unmatched category translations;
-- why GMV is not profit;
-- at least three findings supported by the output data;
-- two recommendations and the limitations of the dataset.
+Run:
 
-Never invent findings. Run the pipeline and use the generated reports to write your actual findings.
+```powershell
+python -m pytest -q
+```
 
-## 8. Next improvements
+Data-quality checks also validate important properties of the transformed data, including missing values and duplicate order-item keys.
 
-- Load transformed tables into MySQL and create indexes.
-- Build a Power BI report using `fact_order_items.csv` and dimensions.
-- Add cohort retention and RFM segmentation.
-- Add scheduled refresh and a data dictionary.
+## Future Improvements
+
+- Build a Power BI reporting layer.
+- Add customer cohort analysis and RFM segmentation.
+- Improve automated data refresh workflows.
 - Deploy the Streamlit dashboard.
+- Extend business analysis with additional operational metrics.
 
-## License / attribution
+## License and Attribution
 
-Dataset ownership and terms remain with the dataset publisher. Review the Kaggle dataset page before redistribution. This repository's code is provided as a learning portfolio template.
+The dataset is provided by Olist through Kaggle. Review the dataset publisher's terms before redistributing any dataset files.
+
+This repository contains the project's code and documentation for educational and portfolio purposes.
