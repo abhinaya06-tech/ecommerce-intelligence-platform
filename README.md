@@ -208,6 +208,16 @@ Streamlit will provide a local URL to open the interactive dashboard in your bro
 ```powershell
 python -m pytest -q
 ```
+## Dashboard Preview
+
+### Business Overview
+![Dashboard Overview](screenshots/dashboard_overview.png)
+
+### Sales and Customer Analysis
+![Sales Performance](screenshots/sales_performance.png)
+
+### Delivery and Customer Retention
+![Delivery Analysis](screenshots/delivery_analysis.png)
 
 ## Dashboard Features
 
