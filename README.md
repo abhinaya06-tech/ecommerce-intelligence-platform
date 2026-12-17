@@ -189,11 +189,10 @@ This processes the raw data, generates analytics-ready tables, and produces data
 
 ### 6. Load data into SQLite
 
+Run:
+
 ```powershell
 python load_to_sqlite.py
-```
-
-This creates and populates the local SQLite analytics database.
 
 ### 7. Launch the dashboard
 

@@ -7,6 +7,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 DB_PATH = BASE_DIR / "ecommerce_analytics.db"
 CSV_PATH = BASE_DIR / "data" / "processed" / "fact_order_items.csv"
+SCHEMA_PATH = BASE_DIR / "sql" / "01_schema.sql"
 
 TABLE_NAME = "fact_order_items"
 EXPECTED_ROWS = 112650
@@ -48,13 +49,21 @@ def convert_value(column, value):
 
 
 def main():
-    if not DB_PATH.exists():
-        raise FileNotFoundError(f"Database not found: {DB_PATH}")
+    # Check required input files
+    if not SCHEMA_PATH.exists():
+        raise FileNotFoundError(f"Schema file not found: {SCHEMA_PATH}")
 
     if not CSV_PATH.exists():
-        raise FileNotFoundError(f"CSV not found: {CSV_PATH}")
+        raise FileNotFoundError(f"CSV file not found: {CSV_PATH}")
+
+    # Create the database and table automatically if they do not exist
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.executescript(
+            SCHEMA_PATH.read_text(encoding="utf-8")
+        )
 
     placeholders = ", ".join(["?"] * len(EXPECTED_COLUMNS))
+
     column_names = ", ".join(
         f'"{column}"' for column in EXPECTED_COLUMNS
     )
@@ -66,7 +75,9 @@ def main():
 
     inserted = 0
 
+    # Import processed CSV data into SQLite
     with sqlite3.connect(DB_PATH) as conn:
+
         db_columns = [
             row[1]
             for row in conn.execute(
@@ -93,11 +104,19 @@ def main():
 
         conn.execute("BEGIN")
 
-        with open(CSV_PATH, "r", encoding="utf-8-sig", newline="") as file:
+        with open(
+            CSV_PATH,
+            "r",
+            encoding="utf-8-sig",
+            newline=""
+        ) as file:
+
             reader = csv.DictReader(file)
 
             if reader.fieldnames != EXPECTED_COLUMNS:
-                raise ValueError("CSV columns do not match the expected schema.")
+                raise ValueError(
+                    "CSV columns do not match the expected schema."
+                )
 
             batch = []
 
@@ -118,6 +137,7 @@ def main():
                 conn.executemany(insert_sql, batch)
                 inserted += len(batch)
 
+        # Validate imported data
         actual_count = conn.execute(
             f'SELECT COUNT(*) FROM "{TABLE_NAME}"'
         ).fetchone()[0]
@@ -141,7 +161,8 @@ def main():
 
         if actual_count != EXPECTED_ROWS:
             raise ValueError(
-                f"Expected {EXPECTED_ROWS} database rows, found {actual_count}."
+                f"Expected {EXPECTED_ROWS} database rows, "
+                f"found {actual_count}."
             )
 
         if duplicate_count != 0:
